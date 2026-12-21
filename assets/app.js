@@ -60,6 +60,13 @@ const MYSTERY = [
 ];
 let mysteryIdx = Math.floor(Math.random() * MYSTERY.length);
 
+const WORKS = [
+  { id: 'beabie', name: 'Beabie.co', title: 'Beabie.co <span class="opt">(coming soon)</span>', text: 'My own studio site, where a tangled satin ribbon unties itself as you scroll.' },
+  { id: 'ttt', name: 'TTT Hair Studio', title: 'TTT Hair Studio', text: 'A cinematic website for a local hair salon.' },
+  { id: 'tammy', name: 'Tammy Lash and Brows', title: 'Tammy Lash &amp; Brows', text: 'A lash studio site with a full treatment menu.' },
+  { id: 'asg', name: 'ASG Autos', title: 'ASG Autos', text: 'A workshop site with car search, service bookings and a staff portal.' }
+];
+
 const CARDS = {
   about: `
     <p class="body-text">I'm the person you call when the system won't behave. I spent three years running cybersecurity projects for a big telco in the Philippines, finished my Master of IT at RMIT, and now I look after SAP at a busy healthcare distribution centre. I learned the whole system in two weeks, and now I'm the one teaching it.</p>
@@ -113,12 +120,15 @@ const CARDS = {
       <div class="actions"><button class="btn send" type="submit">Send message</button><button class="btn ghost back" type="button">Play again</button></div>
     </form>`,
   work: `
-    <p class="body-text">Real websites for real small businesses. Designed and built by me.</p>
-    <div class="works">
-      <figure><img decoding="async" src="assets/work-beabie.jpg" alt="The Beabie.co website: a satin ribbon tied into a bow on crimson" width="1920" height="1080"><figcaption><b>Beabie.co <span class="opt">(coming soon)</span></b>My own studio site, where a satin ribbon ties itself into a bow as you scroll.</figcaption></figure>
-      <figure><img decoding="async" src="assets/work-ttt.jpg" alt="The TTT Hair Studio website, showing its opening screen" width="1600" height="1000"><figcaption><b>TTT Hair Studio</b>A cinematic website for a local hair salon.</figcaption></figure>
-      <figure><img decoding="async" src="assets/work-tammy.jpg" alt="The Tammy Lash and Brows website, showing its opening screen" width="1600" height="1000"><figcaption><b>Tammy Lash &amp; Brows</b>A lash studio site with a full treatment menu.</figcaption></figure>
-      <figure><img decoding="async" src="assets/work-asg.jpg" alt="The ASG Autos website, showing its opening screen" width="1600" height="1000"><figcaption><b>ASG Autos</b>A workshop site with car search, service bookings and a staff portal.</figcaption></figure>
+    <p class="body-text">Real websites for real small businesses. Designed and built by me. Tap play to watch each one scroll from top to bottom.</p>
+    <div class="works">${WORKS.map(w => `
+      <figure>
+        <div class="vid">
+          <video preload="none" muted playsinline loop poster="assets/work-${w.id}.jpg" aria-label="A scroll-through of the ${w.name} website"><source src="assets/work-${w.id}.mp4" type="video/mp4"></video>
+          <button class="vplay" type="button" aria-label="Play a scroll-through of ${w.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+        </div>
+        <figcaption><b>${w.title}</b>${w.text}</figcaption>
+      </figure>`).join('')}
     </div>`
 };
 
@@ -357,6 +367,15 @@ const reveal = (() => {
     card.focus({ preventScroll: true });
     announce('You won ' + p.title + '.' + (href ? ' Taking you to ' + p.go + '. Press Stay here to cancel.' : ''));
 
+    $$('.vid', card).forEach(v => {
+      const video = $('video', v);
+      $('.vplay', v).addEventListener('click', () => {
+        $$('video', card).forEach(o => { if (o !== video) o.pause(); });   // one at a time
+        v.classList.add('playing');
+        video.controls = true;
+        video.play().catch(() => {});
+      });
+    });
     const form = $('form.contact', card);
     if (form) wireForm(form);
     if (href) {
