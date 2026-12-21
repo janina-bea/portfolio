@@ -157,6 +157,18 @@ button{font:inherit}
 /* ---------- the prize moment ---------- */
 .reveal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(255,248,250,.9);animation:fadein .2s var(--ease-out) both}
 body.revealing .blob{animation-play-state:paused}
+/* phones and tablets: drop the always-on effects that are cheap on laptops but heavy on phones */
+@media (pointer:coarse),(max-width:900px){
+  .grain{display:none}
+  .blob{filter:none;animation:none;will-change:auto}
+  .skin::after{filter:none;background:radial-gradient(ellipse at center,rgba(255,255,255,.9) 25%,rgba(255,255,255,0) 72%)}
+  .ball svg,.carry svg,.door-ball svg,.pc-ball svg,.claw{filter:none}
+  .fillers i.rear .skin{filter:none}
+  .reveal{background:var(--canvas)}
+}
+/* while a prize is open on a phone, stop drawing the page hidden behind it */
+body.covered .env,body.covered .top,body.covered main,body.covered .foot{visibility:hidden}
+
 .reveal[hidden]{display:none}
 .reveal.closing{animation:fadeout .3s var(--ease-out) both}
 @keyframes fadein{from{opacity:0}to{opacity:1}}

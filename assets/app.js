@@ -12,6 +12,7 @@ const CONFIG = {
 const REDIRECT_MS = 2200;
 
 const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+const liteMQ = matchMedia('(pointer: coarse), (max-width: 900px)');   // phones and tablets
 const reduce = () => reduceMQ.matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -114,10 +115,10 @@ const CARDS = {
   work: `
     <p class="body-text">Real websites for real small businesses. Designed and built by me.</p>
     <div class="works">
-      <figure><img src="assets/work-beabie.jpg" alt="The Beabie.co website: a satin ribbon tied into a bow on crimson" width="1920" height="1080"><figcaption><b>Beabie.co <span class="opt">(coming soon)</span></b>My own studio site, where a satin ribbon ties itself into a bow as you scroll.</figcaption></figure>
-      <figure><img src="assets/work-ttt.jpg" alt="The TTT Hair Studio website, showing its opening screen" width="1600" height="1000"><figcaption><b>TTT Hair Studio</b>A cinematic website for a local hair salon.</figcaption></figure>
-      <figure><img src="assets/work-tammy.jpg" alt="The Tammy Lash and Brows website, showing its opening screen" width="1600" height="1000"><figcaption><b>Tammy Lash &amp; Brows</b>A lash studio site with a full treatment menu.</figcaption></figure>
-      <figure><img src="assets/work-asg.jpg" alt="The ASG Autos website, showing its opening screen" width="1600" height="1000"><figcaption><b>ASG Autos</b>A workshop site with car search, service bookings and a staff portal.</figcaption></figure>
+      <figure><img decoding="async" src="assets/work-beabie.jpg" alt="The Beabie.co website: a satin ribbon tied into a bow on crimson" width="1920" height="1080"><figcaption><b>Beabie.co <span class="opt">(coming soon)</span></b>My own studio site, where a satin ribbon ties itself into a bow as you scroll.</figcaption></figure>
+      <figure><img decoding="async" src="assets/work-ttt.jpg" alt="The TTT Hair Studio website, showing its opening screen" width="1600" height="1000"><figcaption><b>TTT Hair Studio</b>A cinematic website for a local hair salon.</figcaption></figure>
+      <figure><img decoding="async" src="assets/work-tammy.jpg" alt="The Tammy Lash and Brows website, showing its opening screen" width="1600" height="1000"><figcaption><b>Tammy Lash &amp; Brows</b>A lash studio site with a full treatment menu.</figcaption></figure>
+      <figure><img decoding="async" src="assets/work-asg.jpg" alt="The ASG Autos website, showing its opening screen" width="1600" height="1000"><figcaption><b>ASG Autos</b>A workshop site with car search, service bookings and a staff portal.</figcaption></figure>
     </div>`
 };
 
@@ -155,7 +156,7 @@ const confetti = (() => {
   const COLORS = ['#C4142F', '#F4B3C4', '#7FA6DE', '#FFFFFF', '#E23A5A', '#F9D3DC'];
   let parts = [], raf = null, last = 0;
   function size() {
-    const d = Math.min(innerWidth < 700 ? 1.5 : 2, devicePixelRatio || 1);
+    const d = Math.min(liteMQ.matches ? 1.5 : 2, devicePixelRatio || 1);
     canvas.width = innerWidth * d; canvas.height = innerHeight * d;
     ctx.setTransform(d, 0, 0, d, 0, 0);
   }
@@ -163,7 +164,7 @@ const confetti = (() => {
     if (reduce()) return;
     size();
     const R = rng(Date.now() & 0xffff);
-    const n = innerWidth < 700 ? 90 : 160;
+    const n = liteMQ.matches ? 80 : 160;
     for (let i = 0; i < n; i++) {
       const a = R() * Math.PI * 2;
       const sp = 5 + R() * 11;
@@ -250,7 +251,7 @@ const reveal = (() => {
   const opener = $('#opener');
   const top = $('.half.top', opener), bottom = $('.half.bottom', opener);
   const card = $('#prize-card');
-  let timer = null, returnFocus = null, onClosed = null, opening = false;
+  let timer = null, returnFocus = null, onClosed = null, opening = false, coverT = null;
 
   function cancelRedirect() {
     clearTimeout(timer); timer = null;
@@ -260,6 +261,8 @@ const reveal = (() => {
 
   function close() {
     cancelRedirect();
+    clearTimeout(coverT);
+    document.body.classList.remove('covered');
     confetti.stop();
     const done = () => {
       overlay.hidden = true;
@@ -320,6 +323,8 @@ const reveal = (() => {
     overlay.hidden = false;
     document.body.classList.add('revealing');
     opening = true; skipping = false;
+    clearTimeout(coverT);
+    if (liteMQ.matches) coverT = setTimeout(() => { if (!overlay.hidden) document.body.classList.add('covered'); }, 220);
 
     if (!reduce()) {
       // the ball leaves the prize door, flies to the middle and pops open
